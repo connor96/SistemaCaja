@@ -23,7 +23,7 @@ namespace CajaSistema.Controllers
         public IActionResult Index()
         {
 
-            var periodoLista = _appdbContext.listaPeriodosPeriodos.ToList();
+            var periodoLista = _appdbContext.listaPeriodosPeriodos.OrderByDescending(x=>x.idPeriodoMatricula).ToList();
 
             return View(periodoLista);
         }
@@ -45,5 +45,51 @@ namespace CajaSistema.Controllers
                 return Json(e.Message);
             }
         }
+
+        [HttpPost]
+        public PartialViewResult detallePeriodo(int idPeriodo)
+        {
+            ListaPeriodo periodo = new ListaPeriodo();
+
+            periodo = _appdbContext.listaPeriodosPeriodos.Where(p => p.idPeriodoMatricula == idPeriodo).FirstOrDefault();
+
+            return PartialView(periodo);
+           
+        }
+
+        [HttpPost]
+        public JsonResult actualizarPeriodo(ListaPeriodo periodo)
+        {
+            _appdbContext.listaPeriodosPeriodos.Update(periodo);
+            try
+            {
+                _appdbContext.SaveChanges();
+                return Json("1");
+            }
+            catch (Exception e)
+            {
+                return Json(e.Message);
+            }
+
+        }
+
+        [HttpPost]
+        public JsonResult registrarPeriodo(ListaPeriodo periodo)
+        {
+            _appdbContext.listaPeriodosPeriodos.Add(periodo);
+
+            try
+            { 
+                _appdbContext.SaveChanges();
+                return Json("1");
+            }
+            catch (Exception e)
+            {
+                return Json(e.Message);
+            }
+        }
+
+        
     }
 }
+

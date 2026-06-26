@@ -25,7 +25,7 @@ namespace CajaSistema.Controllers
         public IActionResult Index()
         {
             var sedes = _appdbContext.institucionSedes.Where(x => x.Estado == 1).ToList();
-            var periodos = _appdbContext.listaPeriodosPeriodos.OrderByDescending(x => x.idPeriodoMatricula).ToList();
+            var periodos = _appdbContext.listaPeriodosPeriodos.Where(x=>x.visible==true).OrderByDescending(x => x.idPeriodoMatricula).ToList();
 
             ViewBag.Sedes = sedes;
             return View(periodos);
@@ -206,6 +206,33 @@ namespace CajaSistema.Controllers
             return PartialView(transaccionDetalleCabecera);
         }
 
+        [HttpPost]
+        public JsonResult generarDeuda(string idPersona)
+        {
+            var parameters = new[]
+            {
+               // new SqlParameter("@returnopcion",System.Data.SqlDbType.Int) { Direction=System.Data.ParameterDirection.Output},
+                new SqlParameter("@idPersona",idPersona),
+            };
+            try
+            {
+                using (TransactionScope scope = new TransactionScope())
+                {
+                    _appdbContext.Database.ExecuteSqlRaw("exec [Intranet].[sp_registrarDeudaTmp] @idPersona", parameters);
+
+                    _appdbContext.Database.ExecuteSqlRaw("exec [Intranet].[sp_registrarDeudaTransaccion] @idPersona", parameters);
+
+                    scope.Complete();
+                    return Json(new { success = true, message = "Se ha generado la deuda exitosamente" });
+                }
+
+            }
+            catch (Exception e)
+            {
+                return Json(new { success = false, message = e.Message });
+            }
+
+        }
 
     }
 }

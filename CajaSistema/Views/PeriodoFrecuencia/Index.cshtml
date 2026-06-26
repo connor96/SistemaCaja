@@ -1,0 +1,283 @@
+﻿@model IEnumerable<ListaPeriodo>;
+@{
+    ViewData["Title"] = "Index";
+
+
+}
+
+
+<div class="row container">
+
+    <h4>Calendario Matriculas Frecuencia - Modalidad</h4>
+
+    <div class="col-3 mt-3">
+        <div class="col-12">
+            <select class="form-select" aria-label="Default select example" id="periodo">
+                <option selected disabled>Seleccione periodo</option>
+                @foreach (var item in Model)
+                {
+                    <option value="@item.idPeriodoMatricula">@item.periodoDescripcion</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 mt-3">
+            <input type="button" class="btn btn-success" style="width:100%" id="_botonListaUbicacion" value="Listar" onclick="_mostratTabla()" />
+        </div>
+
+
+    </div>
+
+
+    <div class="col-9 mt-3">
+        <div class="tablaUbicacion" id="tablaUbicacion">
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalFrecuencia" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+
+            <div id="componenteModal">
+
+
+            </div>
+
+
+           
+        </div>
+    </div>
+
+
+
+
+</div>
+
+
+
+@section Scripts {
+    <script>
+
+        const modalFrecuencia = document.getElementById("modalFrecuencia");
+        const modalModalidadFrecuencia = new bootstrap.Modal(modalFrecuencia);
+
+
+        function _mostratTabla() {
+            var periodo = $("#periodo").val();
+            if (periodo == null) {
+                alert("Seleccione un periodo");
+                return;
+            }
+            var data = { idPeriodo: periodo };
+            var url = '@Url.Action("TablaModalidadFrecuencia", "PeriodoFrecuencia")';
+            $('#tablaUbicacion').load(url, data, function (responseTxt, statusTxt, xhr) {
+                if (statusTxt == "success") {
+                    //jQuery('#tablaTransaccionesPendientes').animate('opacity') = '1';
+                }
+            });
+        }
+
+      
+        function _agregarFrecuenciaModalidad() {
+            var periodo = $("#periodo").val();
+            if (periodo == null) {
+                alert("Seleccione un periodo");
+                return;
+            }
+            var data = { periodo:periodo};
+            var url = '@Url.Action("ModalModalidadFrecuencia", "PeriodoFrecuencia")';
+            $('#componenteModal').load(url, data, function (responseTxt, statusTxt, xhr) {
+                if (statusTxt == "success") {
+                    //jQuery('#tablaTransaccionesPendientes').animate('opacity') = '1';
+                    modalModalidadFrecuencia.show();
+                }
+            });
+        }
+
+        function _cerrarModalUbicacion() {
+            modalModalidadFrecuencia.hide();
+        }
+
+        function registrarFrecuencia() {
+            var modalidad = $("#modalidad").val();
+            var frecuencia = $("#frecuencia").val();
+            var fechaInicio = $("#fechaInicioMatricula").val();
+            var fechaFin = $("#fechaFinMatricula").val();
+            var periodo = $("#periodo").val();
+            if (modalidad == null || frecuencia == null || fechaInicio == "" || fechaFin == "" || periodo == null) {
+                alert("Complete todos los campos");
+                return;
+            }
+            var data = {
+                idModalidad: modalidad,
+                idFrecuencia: frecuencia,
+                fInicio: fechaInicio,
+                fFinal: fechaFin,
+                idPeriodoMatricula: periodo
+            };
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("RegistrarFrecuencia", "PeriodoFrecuencia")',
+                data: data,
+                success: function (response) {
+                    if(response.success)
+                    {
+
+                        Swal.fire({
+                            title: "Exito!",
+                            text: response.message,
+                            icon: "success"
+                        });
+
+                        _mostratTabla();
+                        _cerrarModalUbicacion();
+                    }else{
+                        Swal.fire({
+                            title: "Ha ocurrido un error!",
+                            text: response.message,
+                            icon: "error"
+                        });
+
+                        _mostratTabla();
+                        _cerrarModalUbicacion();
+                    }
+                   
+                    // Aquí puedes actualizar la tabla o realizar otras acciones después de registrar la frecuencia
+                },
+                error: function (xhr, status, error) {
+                    alert("Error al registrar la frecuencia: " + error);
+                }
+            });
+        }
+
+        function editarPeriodo(idPeriodoMatriculaFrecuencia) {
+           var periodo = $("#periodo").val();
+            if (periodo == null) {
+                alert("Seleccione un periodo");
+                return;
+            }
+            var data = { idPeriodoModalidadFrecuencia:idPeriodoMatriculaFrecuencia};
+            var url = '@Url.Action("ModalEditarFrecuencia", "PeriodoFrecuencia")';
+            $('#componenteModal').load(url, data, function (responseTxt, statusTxt, xhr) {
+                if (statusTxt == "success") {
+                    //jQuery('#tablaTransaccionesPendientes').animate('opacity') = '1';
+                    modalModalidadFrecuencia.show();
+                }
+            });
+        }
+
+        function eliminarPeriodo(idPeriodoMatriculaFrecuencia) {
+            if (confirm("¿Está seguro de eliminar este registro?")) {
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("EliminarFrecuencia", "PeriodoFrecuencia")',
+                    data: { idPeriodoMatriculaFrecuencia: idPeriodoMatriculaFrecuencia },
+                    success: function (response) {
+                        alert(response.message);
+                        // Aquí puedes actualizar la tabla o realizar otras acciones después de eliminar la frecuencia
+                    },
+                    error: function (xhr, status, error) {
+                        alert("Error al eliminar la frecuencia: " + error);
+                    }
+                });
+            }
+        }
+
+        function eliminarPeriodo(idPeriodoFrecuenciaMatricula){
+
+
+        Swal.fire({
+          title: "Está seguro de eliminar este registro?",
+          text: "Esta accion no se puede deshacer!",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Eliminar!"
+        }).then((result) => {
+          if (result.isConfirmed) {
+              $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("EliminarFrecuencia", "PeriodoFrecuencia")',
+                    data: { idPeriodoMatriculaFrecuencia: idPeriodoFrecuenciaMatricula },
+                    success: function (response) {
+                        if(response.success){
+                            Swal.fire({
+                                title: "Exito!",
+                                text: response.message,
+                                icon: "success"
+                            });
+                            _mostratTabla();
+                        }else{
+                            Swal.fire({
+                                title: "Ha ocurrido un error!",
+                                text: response.message,
+                                icon: "error"
+                            });
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert("Error al eliminar la frecuencia: " + error);
+                    }
+                });
+
+          }
+        });
+
+
+
+            
+        }
+
+        function actualizarComponente(idFrecuenciaModalidad) {
+            var modalidad = $("#modalidad").val();
+            var frecuencia = $("#frecuencia").val();
+            var fechaInicio = $("#fechaInicioMatricula").val();
+            var fechaFin = $("#fechaFinMatricula").val();
+            var periodo = $("#periodo").val();
+            if (modalidad == null || frecuencia == null || fechaInicio == "" || fechaFin == "" || periodo == null) {
+                alert("Complete todos los campos");
+                return;
+            }
+            var data = {
+                idPeriodoMatriculaFrecuencia: idFrecuenciaModalidad,
+                idModalidad: modalidad,
+                idFrecuencia: frecuencia,
+                fInicio: fechaInicio,
+                fFinal: fechaFin,
+                idPeriodoMatricula: periodo
+            };
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("EditarFrecuencia", "PeriodoFrecuencia")',
+                data: data,
+                success: function (response) {
+                    if(response.success)
+                    {
+                        Swal.fire({
+                            title: "Exito!",
+                            text: response.message,
+                            icon: "success"
+                        });
+                        _mostratTabla();
+                        _cerrarModalUbicacion();
+                    }else{
+                        Swal.fire({
+                            title: "Ha ocurrido un error!",
+                            text: response.message,
+                            icon: "error"
+                        });
+                        _mostratTabla();
+                        _cerrarModalUbicacion();
+                    }
+
+                    // Aquí puedes actualizar la tabla o realizar otras acciones después de registrar la frecuencia
+                },
+                error: function (xhr, status, error) {
+                    alert("Error al actualizar la frecuencia: " + error);
+                }
+            });
+        }
+
+
+    </script>
+}

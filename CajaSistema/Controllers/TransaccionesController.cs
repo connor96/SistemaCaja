@@ -260,7 +260,7 @@ namespace CajaSistema.Controllers
         public IActionResult ListaProcesados()
         {
             //var periodos = _appdbContext.listaPeriodosPeriodos.Where(x=>x.estado==true).ToList();
-            var periodos = _appdbContext.listaPeriodosPeriodos.OrderByDescending(x=>x.idPeriodoMatricula).ToList();
+            var periodos = _appdbContext.listaPeriodosPeriodos.Where(x => x.visible == true).OrderByDescending(x=>x.idPeriodoMatricula).ToList();
 
             return View(periodos);
         }
@@ -315,7 +315,7 @@ namespace CajaSistema.Controllers
         public IActionResult ListaObservados()
         {
             //var periodos = _appdbContext.listaPeriodosPeriodos.Where(x=>x.estado==true).ToList();
-            var periodos = _appdbContext.listaPeriodosPeriodos.OrderByDescending(x => x.idPeriodoMatricula).ToList();
+            var periodos = _appdbContext.listaPeriodosPeriodos.Where(x=>x.visible==true).OrderByDescending(x => x.idPeriodoMatricula).ToList();
 
             return View(periodos);
         }

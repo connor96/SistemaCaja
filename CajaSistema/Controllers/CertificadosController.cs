@@ -21,7 +21,7 @@ namespace CajaSistema.Controllers
         {
 
             var sedes = _appdbContext.institucionSedes.Where(x => x.Estado == 1).ToList();
-            var periodos = _appdbContext.listaPeriodosPeriodos.OrderByDescending(x => x.idPeriodoMatricula).ToList();
+            var periodos = _appdbContext.listaPeriodosPeriodos.Where(x=>x.visible == true).OrderByDescending(x => x.idPeriodoMatricula).ToList();
 
 
             ViewBag.sedes=sedes;

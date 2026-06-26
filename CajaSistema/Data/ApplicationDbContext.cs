@@ -60,6 +60,7 @@ namespace CajaSistema.Data
 
         //Periodo Matricula
         public DbSet<ListaPeriodo> listaPeriodosPeriodos { get; set; } = default!;
+        public DbSet<PeriodoMatriculaFrecuencia> listaPeriodoMatriculaFrecuencias { get; set; } = default!;
 
         //Redireccion
         public DbSet<RedireccionCajeros> redireccionCajeros { get; set; } = default!;
@@ -116,6 +117,9 @@ namespace CajaSistema.Data
         //programacion
         public DbSet<ProgramacionNivel> programacionNivels { get; set; } = default!;
         public DbSet<ProgramacionCursos> ProgramacionCursos { get; set; } = default!;
+
+        public DbSet<ProgramacionModalidad> listaProgramacionModalidads { get; set; } = default!;
+        public DbSet<ProgramacionFrecuencia> listaProgramacionFrecuencia { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -308,9 +312,23 @@ namespace CajaSistema.Data
                     act.Property(col => col.fechaInicioMatricula);
                     act.Property(col => col.fechaFinMatricula);
                     act.Property(col => col.estado);
+                    act.Property(col => col.visible);
                 }
             );
             builder.Entity<ListaPeriodo>().ToTable(name: "tb_PeriodoMatricula", schema: "Intranet", t => t.ExcludeFromMigrations());
+
+            builder.Entity<PeriodoMatriculaFrecuencia>(
+                act =>
+                {
+                    act.HasKey(col => col.idPeriodoMatriculaFrecuencia);
+                    act.Property(col => col.idPeriodoMatricula);
+                    act.Property(col => col.idFrecuencia);
+                    act.Property(col => col.idModalidad);
+                    act.Property(col => col.fInicio);
+                    act.Property(col => col.fFinal);
+                }
+            );
+            builder.Entity<PeriodoMatriculaFrecuencia>().ToTable(name: "tb_PeriodoMatriculaFrecuencia", schema: "Intranet", t => t.ExcludeFromMigrations());
 
             //Redireccion Cajeros
             builder.Entity<RedireccionCajeros>().HasNoKey().ToTable(nameof(RedireccionCajeros), t => t.ExcludeFromMigrations());
@@ -327,7 +345,6 @@ namespace CajaSistema.Data
             //Reporte Cajero
 
             builder.Entity<CajaReporteProcesado>().HasNoKey().ToTable(nameof(CajaReporteProcesado), t => t.ExcludeFromMigrations());
-
 
 
             //Examen de Ubicacion
@@ -517,8 +534,27 @@ namespace CajaSistema.Data
             );
             builder.Entity<ProgramacionCursos>().ToTable(name: "Curso", schema: "Programacion", t => t.ExcludeFromMigrations());
 
+            //Programacion Modalidad
+            builder.Entity<ProgramacionModalidad>(
+                act =>
+                {
+                    act.Property(col => col.IdModalidad).HasColumnType("TINYINT").HasConversion<byte>();
+                    act.Property(col => col.DesModalidad);
+                    act.Property(col => col.Estado).HasColumnType("TINYINT").HasConversion<byte>();
+                }
+            );
+            builder.Entity<ProgramacionModalidad>().HasNoKey().ToTable(name: "Modalidad", schema: "Programacion", t => t.ExcludeFromMigrations());
 
-
+            //Programacion Frecuencia
+            builder.Entity<ProgramacionFrecuencia>(
+                act =>
+                {
+                    act.Property(col => col.idFrecuencia).HasColumnType("TINYINT").HasConversion<byte>();
+                    act.Property(col => col.DesFrecuencia);
+                    act.Property(col => col.Estado).HasColumnType("TINYINT").HasConversion<byte>();
+                }
+            );
+            builder.Entity<ProgramacionFrecuencia>().HasNoKey().ToTable(name: "Frecuencia", schema: "Programacion", t => t.ExcludeFromMigrations());
 
         }
     }

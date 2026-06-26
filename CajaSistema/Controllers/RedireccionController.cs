@@ -25,7 +25,7 @@ namespace CajaSistema.Controllers
         {
 
             //var listaPeriodos=_appdbContext.listaPeriodosPeriodos.Where(x=>x.estado==true).ToList();
-            var listaPeriodos = _appdbContext.listaPeriodosPeriodos.OrderByDescending(x => x.idPeriodoMatricula).ToList();
+            var listaPeriodos = _appdbContext.listaPeriodosPeriodos.Where(x => x.visible == true).OrderByDescending(x => x.idPeriodoMatricula).ToList();
             ViewBag.listaPeriodos = listaPeriodos;
 
             var listaCajeros = (from cajeros in _appdbContext.cajeroCajeroActivos.ToList()

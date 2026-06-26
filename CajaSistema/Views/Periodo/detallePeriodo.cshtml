@@ -1,0 +1,84 @@
+﻿@model ListaPeriodo;
+@{
+    Layout = null;
+
+}
+
+<div class="container">
+
+    <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Editar Periodo</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+
+        <form>
+            
+            <div class="mb-3">
+                <label for="periodoTexto" class="form-label">Periodo Codigo</label>
+                <input type="text" class="form-control" id="periodoTexto" aria-describedby="emailHelp" value="@Model.periodoTexto">
+            </div>
+
+            <div class="mb-3">
+                <label for="periodoDescripcion" class="form-label">Periodo Descripcion</label>
+                <input type="text" class="form-control" id="periodoDescripcion" aria-describedby="emailHelp" value="@Model.periodoDescripcion">
+            </div>
+
+            <div class="mb-3">
+                <label for="fechaInicioMatricula" class="form-label">Fecha Inicio</label>
+                <input type="date" class="form-control" id="fechaInicioMatricula" aria-describedby="emailHelp" value="@Model.fechaInicioMatricula.ToString("yyyy-MM-dd")">
+            </div>
+
+            <div class="mb-3">
+                <label for="fechaFinMatricula" class="form-label">Fecha Fin</label>
+                <input type="date" class="form-control" id="fechaFinMatricula" aria-describedby="emailHelp" value="@Model.fechaFinMatricula.ToString("yyyy-MM-dd")">
+            </div>
+
+            <div class="mb-3">
+                <label for="sede" class="form-label">Estado</label>
+                
+                @if (Model.estado)
+                {
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="estadoPeriodo" checked>
+                        <label class="form-check-label" for="estadoPeriodo">Activo</label>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="estadoPeriodo">
+                        <label class="form-check-label" for="estadoPeriodo">Activo</label>
+                    </div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label for="sede" class="form-label">Visible</label>
+
+                @if (Model.visible)
+                {
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="visiblePeriodo" checked>
+                        <label class="form-check-label" for="visiblePeriodo">Visible</label>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="visiblePeriodo">
+                        <label class="form-check-label" for="visiblePeriodo">Visible</label>
+                    </div>
+                }
+            </div>
+            
+        </form>
+            
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" onclick="actualizarComponente('@Model.idPeriodoMatricula')" class="btn btn-primary">Actualizar</button>
+    </div>
+
+
+</div>

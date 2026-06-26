@@ -50,7 +50,7 @@
     </div>
 
     <div class="modal fade" id="modalUbicacion" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5" id="exampleModalLabel">Agregar becados</h1>
@@ -81,6 +81,8 @@
                                     <th scope="col">Nombres</th>
                                     <th scope="col">Estado</th>
                                     <th scope="col">Asignar</th>
+                                    <th scope="col">Deuda</th>
+                                    <th scope="col">Pagos Pendientes</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -169,12 +171,18 @@
                     var count=0;
                     json.forEach((element) => {
                         count++;
-                        if(element.examen=='NO')
+                        if(element.pendiente==1)
                         {
-                                $(table).find('tbody').append('<tr> <td>' + count + '</td> <td> ' + element.idPersona + ' </td> <td> ' + element.fullname + ' </td> <td> NO </td> <td><a class="btn btn-outline-secondary" onclick="_agregarUbicacion(`'+element.idPersona+'`)">Agregar</a>  </td></tr>');
+                            $(table).find('tbody').append('<tr> <td>' + count + '</td> <td> ' + element.idPersona + ' </td> <td> ' + element.fullname + ' </td> <td> NO </td> <td> NO SE PUEDE AGREGAR </td> <td> NO TIENE DEUDA </td> <td> TIENE PAGOS PENDIENTES</td> </tr>');
                         }else{
-                                $(table).find('tbody').append('<tr> <td>' + count + '</td> <td> ' + element.idPersona + ' </td> <td> ' + element.fullname + ' </td> <td> '+element.examen+' </td> <td>  </td></tr>');
+                            if(element.deudaEstado==0)
+                            {
+                                    $(table).find('tbody').append('<tr> <td>' + count + '</td> <td> ' + element.idPersona + ' </td> <td> ' + element.fullname + ' </td> <td> NO </td> <td><a class="btn btn-outline-secondary" onclick="_agregarUbicacion(`'+element.idPersona+'`)">Agregar</a>  </td> <td> NO TIENE DEUDA </td> <td> </td> </tr>');
+                            }else{
+                                    $(table).find('tbody').append('<tr> <td>' + count + '</td> <td> ' + element.idPersona + ' </td> <td> ' + element.fullname + ' </td> <td> '+element.examen+' </td> <td>  </td> <td><a class="btn btn-outline-danger" onclick="_cargarDeuda(`'+element.idPersona+'`'+','+element.deudaMonto+','+element.mora+')">GENERAR DEUDA</a>  </td> <td> </td> </tr>');
+                            }
                         }
+                        
                     });
 
                     table.style.opacity='1';
@@ -255,6 +263,67 @@
                 if (statusTxt == "success") {
                     //jQuery('#tablaTransaccionesPendientes').animate('opacity') = '1';
                     modaTransaccionlUbicacion.show();
+                }
+            });
+        }
+
+        function _cargarDeuda(idPersona,monto, mora)
+        {
+
+            //console.log(idPersona,' ',monto,' ',mora);
+            var textDeuda='';
+
+            if(mora=='1'){
+                textDeuda='Tiene una deuda de: s/'+monto+' y tiene una mora de s/10.00';
+            }else{
+                textDeuda='Tiene una deuda de: s/'+monto;
+            }
+            
+
+            Swal.fire({
+                title: "Desea cargarle la deuda?",
+                text: textDeuda,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Si, cargar deuda!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    modalUbicacion.hide();
+
+                    $.ajax({
+                        url:'@Url.Action("generarDeuda", "Ubicacion")',
+                        data:{idPersona:idPersona},
+                        type : 'POST',
+                        dataType : 'json',
+                        success : function(response) {
+
+                            if(response.success)
+                            {
+                                Swal.fire({
+                                title: "Listo!",
+                                text: response.message,
+                                icon: "success"
+                                });
+
+                            }else{
+
+                                Swal.fire({
+                                title: "ha ocurrido un error!",
+                                text: response.message,
+                                icon: "error"
+                                });
+
+                            }
+                            
+                        },
+                        error : function(xhr, status) {
+                        alert('Disculpe, existió un problema');
+                      }});
+
+
+                   
                 }
             });
         }

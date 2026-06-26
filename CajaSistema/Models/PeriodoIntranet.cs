@@ -6,5 +6,6 @@
         public string? periodoTexto { get; set; }
         public string? periodoDescripcion { get; set; }
         public bool estado { get; set; }
+      
     }
 }

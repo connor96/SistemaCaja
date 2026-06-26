@@ -31,7 +31,7 @@ namespace CajaSistema.Controllers
 
             var listaSedes = _appdbContext.institucionSedes.Where(x => x.Estado == 1).ToList();
 
-            var listaperiodos = _appdbContext.listaPeriodosPeriodos.OrderByDescending(x => x.idPeriodoMatricula).ToList();
+            var listaperiodos = _appdbContext.listaPeriodosPeriodos.Where(x => x.visible == true).OrderByDescending(x => x.idPeriodoMatricula).ToList();
 
             ViewBag.listaSedes = listaSedes;
             ViewBag.listaPeriodos = listaperiodos;
@@ -66,6 +66,12 @@ namespace CajaSistema.Controllers
             double4.cadena1 = "6";
             double4.cadena2 = "EXAMENES";
             listaDoble.Add(double4);
+
+            AuxDobleString double5 = new AuxDobleString();
+            double5.cadena1 = "10";
+            double5.cadena2 = "TALLER PREPARACION TOEFL";
+            listaDoble.Add(double5);
+
 
             return listaDoble;
         }

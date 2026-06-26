@@ -1,0 +1,59 @@
+﻿
+@{
+    Layout = null;
+    List<ProgramacionModalidad> listaModalidad = ViewBag.listaModalidad;
+    List<ProgramacionFrecuencia> listaFrecuencias = ViewBag.listaFrecuencias;
+}
+
+<div class="modal-content">
+    <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Agregar Registros</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+
+        
+        <div class="container">
+
+            <div class="mb-3">
+                <select class="form-select" aria-label="Default select example" id="modalidad">
+                    <option selected disabled>Seleccione Modalidad</option>
+                    @foreach (var item in listaModalidad)
+                    {
+                        <option value="@item.IdModalidad">@item.DesModalidad</option>
+                    }
+                </select>
+
+            </div>
+                
+            <div class="mb-3">
+                <select class="form-select" aria-label="Default select example" id="frecuencia">
+                    <option selected disabled>Seleccione Frecuencia</option>
+                    @foreach (var item in listaFrecuencias)
+                    {
+                        <option value="@item.idFrecuencia">@item.DesFrecuencia</option>
+                    }
+                </select>
+
+            </div>
+            <div class="mb-3">
+                    
+                <label for="fechaInicioMatricula" class="form-label">Fecha Inicio</label>
+                <input type="date" class="form-control" id="fechaInicioMatricula" aria-describedby="emailHelp">
+                   
+            </div>
+            <div class="mb-3">
+
+                <label for="fechaInicioMatricula" class="form-label">Fecha Fin</label>
+                <input type="date" class="form-control" id="fechaFinMatricula" aria-describedby="emailHelp">
+
+            </div>
+
+        </div>
+
+    </div>
+    <div class="modal-footer">
+        <input type="button" class="btn btn-secondary" value="Cerrar" onclick="_cerrarModalUbicacion()" />
+        <button type="button" onclick="registrarFrecuencia()" class="btn btn-primary">Guardar</button>
+    </div>
+</div>
