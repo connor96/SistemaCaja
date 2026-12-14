@@ -120,7 +120,8 @@ namespace CajaSistema.Data
 
         public DbSet<ProgramacionModalidad> listaProgramacionModalidads { get; set; } = default!;
         public DbSet<ProgramacionFrecuencia> listaProgramacionFrecuencia { get; set; } = default!;
-
+        public DbSet<AutorizacionesLista> autorizacionesListas { get; set; } = default!;
+        public DbSet<AutorizacionLista> autorizacionListas { get; set; } = default!;
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -530,6 +531,8 @@ namespace CajaSistema.Data
                     act.Property(col => col.DesCurso);
                     act.Property(col => col.Orden);
                     act.Property(col => col.Estado);
+                    act.Property(col=>col.EsCurso);
+                
                 }
             );
             builder.Entity<ProgramacionCursos>().ToTable(name: "Curso", schema: "Programacion", t => t.ExcludeFromMigrations());
@@ -555,6 +558,28 @@ namespace CajaSistema.Data
                 }
             );
             builder.Entity<ProgramacionFrecuencia>().HasNoKey().ToTable(name: "Frecuencia", schema: "Programacion", t => t.ExcludeFromMigrations());
+
+            //Autorizacion Lista
+            builder.Entity<AutorizacionesLista>().HasNoKey().ToTable(nameof(AutorizacionesLista), t => t.ExcludeFromMigrations());
+
+
+            //NetCore Autorizaciones
+            builder.Entity<AutorizacionLista>(
+                act =>
+                {
+                    act.HasKey(col => col.IdPromocionEdad);
+                    act.Property(col => col.IdPersona);
+                    act.Property(col => col.CodCurso);
+                    act.Property(col => col.Periodo);
+                    act.Property(col => col.Observacion);
+                    act.Property(col => col.UsuarioAutorizacion);
+                    act.Property(col => col.UsuarioRegistro);
+                    act.Property(col => col.FechaRegistro);
+                    act.Property(col => col.rowguid);
+                }
+                );
+
+            builder.Entity<AutorizacionLista>().ToTable(name: "tb_PromocionEdad", schema: "NetCore", t => t.ExcludeFromMigrations());
 
         }
     }

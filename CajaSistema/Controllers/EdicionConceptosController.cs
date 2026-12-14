@@ -138,7 +138,49 @@ namespace CajaSistema.Controllers
 
         }
 
-       
+        [HttpPost]
+        public JsonResult RegistrarSaldoFavor(int idTransaccion,  decimal monto)
+        {
+            respuestaConsulta respuesta = new respuestaConsulta();
+
+            List<AuxiliarString> resultado = new List<AuxiliarString>();
+
+            try
+            {
+
+                var parameters = new[]
+               {
+                    new SqlParameter("@idTransaccion",idTransaccion),
+                    new SqlParameter("@monto",monto)
+                };
+
+
+
+                resultado = _appdbContext.auxiliarStrings.FromSqlRaw("[CajaWeb].[sp_registrarSaldoFavor] @idTransaccion, @monto ", parameters).ToList();
+
+
+                if (resultado[0].cadenaString == "OK")
+                {
+                    respuesta.idConsulta = 1;
+                    respuesta.mensaje = "Saldo registrado correctamente";
+
+                }
+                else
+                {
+                    respuesta.idConsulta = 0;
+                    respuesta.mensaje = resultado[0].cadenaString;
+                }
+
+
+            }
+            catch (Exception e)
+            {
+                respuesta.idConsulta = 3;
+                respuesta.mensaje = e.Message;
+            }
+
+            return Json(respuesta);
+        }
 
 
     }

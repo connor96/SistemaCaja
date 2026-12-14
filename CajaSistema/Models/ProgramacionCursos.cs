@@ -7,5 +7,6 @@
         public string? DesCurso { get; set; }
         public short Orden { get; set; }
         public byte Estado { get; set; }
+        public bool? EsCurso { get; set; }
     }
 }

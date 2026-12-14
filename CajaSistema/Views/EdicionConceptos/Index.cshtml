@@ -44,6 +44,34 @@
     </div>
 
 
+    <!-- Modal -->
+    <div class="modal fade" id="modalSaldoFavor" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Agregar Saldo a Favor</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    
+                    <div class="mb-3">
+                      <label for="txtSaldo" class="form-label">Email address</label>
+                      <input type="text" class="form-control" id="txtSaldo" placeholder="10.00">
+                    </div>
+
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <a class="btn btn-primary" onclick="_registrarSaldoFavor()">
+                        Guardar Cambios
+                    </a>
+                    @* <button type="button" class="btn btn-primary">Guardar Cambios</button> *@
+                </div>
+            </div>
+        </div>
+    </div>
+
 
 </div>
 
@@ -51,6 +79,7 @@
 @section Scripts {
 
     <script>
+        var idTransaccionmodal=0;
         function buscarAlumno(){
             var busqueda=document.getElementById('textBusqueda').value;
 
@@ -125,6 +154,49 @@
                     error : function(xhr, status) {
                     alert('Disculpe, existió un problema');
             }});
+
+        }
+
+        const containerModalSaldo = document.getElementById("modalSaldoFavor");
+        const modalSaldoFavor = new bootstrap.Modal(containerModalSaldo);
+
+        function _modalSaldo(idTransaccion){
+            idTransaccionmodal=idTransaccion;
+            modalSaldoFavor.show();
+        }
+
+        function _registrarSaldoFavor(idTransaccion){
+
+            idTransaccion=idTransaccionmodal;
+
+            var txtSaldo=document.getElementById('txtSaldo').value;
+
+            if(txtSaldo==''){
+                alert('Debe de ingresar un valor en el campo de saldo a favor');
+                return;
+            }
+
+            $.ajax({
+                    url:'@Url.Action("RegistrarSaldoFavor", "EdicionConceptos")',
+                    data:{idTransaccion:idTransaccion,monto:txtSaldo},
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(result) {
+
+                        Swal.fire({
+                                title: "Exito!",
+                                text: "Se ha guardado exitosamente",
+                                icon: "success"
+                        }).then((result)=>{
+                            _editarTransaccion(idTransaccion);
+
+                            modalSaldoFavor.hide();
+                            $('#codigoAlumno').val('');
+                        });
+                    },
+                    error : function(xhr, status) {
+                    alert('Disculpe, existió un problema');
+                }});
 
         }
 

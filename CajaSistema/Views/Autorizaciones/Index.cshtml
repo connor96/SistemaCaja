@@ -1,27 +1,394 @@
 ﻿
 @{
     ViewData["Title"] = "Index";
+    List<ListaPeriodo> periodo = new List<ListaPeriodo>();
+    periodo = ViewBag.periodo;
+    List<ProgramacionNivel> niveles = new List<ProgramacionNivel>();
+    niveles = ViewBag.niveles;
 }
 
-<div class="container row">
-    <!-- Button trigger modal -->
 
-    <div class="row" style="padding-top:2em;padding-bottom:2em">
-        <div class="col-8">
-            <h4>Lista de Cajeros Activos</h4>
+<div class="row" style="padding-top:2em;padding-bottom:2em">
+    <div class="col-8">
+        <h4>Lista de Autorizaciones</h4>
+    </div>
+
+
+    <div class="col-12 row">
+        <div class="col-4">
+            <select class="form-select" aria-label="Default select example" id="periodo" onchange="_actualizarTablaAutorizaciones()">
+                <option selected disabled>Seleccione periodo</option>
+                @foreach (var item in periodo)
+                {
+                    <option value="@item.periodoTexto">@item.periodoDescripcion</option>
+                }
+            </select>
+
         </div>
 
 
-
-
-
-        <div class="col-4 d-flex justify-content-end">
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                Agregar Cajero
+        <div class="col-4 ">
+           @*  <input type="button" class="btn btn-success" style="width:100%" id="_botonAgregar" value="Agregar" onclick="_agregarConcepto()" />
+             *@
+            <button type="button" id="_botonAgregar" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+              Agregar
             </button>
+        
+        </div>
+
+
+    </div>
+
+    <div class="col-12 mt-3">
+
+        <div class="container">
+            <div class="tablaConceptoLibre" id="tablaConceptoLibre">
+            </div>
+
         </div>
 
     </div>
 
 
+
 </div>
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div id="contenidoModal">
+            
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Agregar nuevo Concepto Libre</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+                <div id="seccion1">
+                    <div class="container row mb-3">
+                        <div class="col-10">
+                            <input type="text" id="cadenaString" class="form-control" style="width:100%" placeholder="Busqueda de alumno por DNI, codigo, o Apellidos y Nombres" />
+                        </div>
+                        <div class="col-2">
+                            <a class="btn btn-outline-secondary" onclick="buscarAlumno()">Buscar</a>
+                        </div>
+                    </div>
+
+
+                    <br />
+
+                    <div class="container row">
+
+                        <table class="table table-hover" id="tabla_alumnos">
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">IdAlumno</th>
+                                    <th scope="col">Nombres</th>
+                                    <th scope="col">Seleccionar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                </div>
+
+                
+                <div class="container" id="detalleConceptos" style="display:none">
+
+                    <div class="mb-2" style="display:none">
+                        <label for="codigoAlumno" class="form-label">Codigo Alumno Seleccionado</label>
+                        <input type="text" class="form-control" id="codigoAlumno" placeholder="Alumno" disabled>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="alumnoSeleccionado" class="form-label">Alumno Seleccionado</label>
+                        <input type="text" class="form-control" id="alumnoSeleccionado" placeholder="Alumno" disabled>
+                    </div>
+
+
+                    <div class="mb-2">
+                        <label for="alumnoSeleccionado" class="form-label">Nivel</label>
+                        <select class="form-select" aria-label="Default select example" id="nivel" onchange="_actualizarComboCursos()">
+                            <option selected disabled>Seleccione Nivel</option>
+                            @foreach (var item in niveles)
+                            {
+                                <option value="@item.CodNivelCurso">@item.DesNivelCurso</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="alumnoSeleccionado" class="form-label">Curso</label>
+                        <select class="form-select" aria-label="Default select example" id="curso">
+                        </select>
+                    </div>
+
+                    
+
+                    <div class="row">
+
+                        <div class="col-6 mb-2 mt-2 ">
+                            @* <input type="button" class="btn btn-danger" style="width:100%" id="_botonRegistrar" value="Cancelar" onclick="_cancelar()" /> *@
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+
+                        <div class="col-6 mb-2 mt-2 ">
+                            <input type="button" class="btn btn-success" style="width:100%" id="_botonRegistrar" value="Registrar" onclick="_registrarAutorizacion()" />
+                        </div>
+
+                        
+                    </div>
+
+                  
+
+                </div>
+
+
+
+            </div>
+
+        </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        const containerModalTransacciones = document.getElementById("exampleModal");
+        const modalTransaccionesDetalle = new bootstrap.Modal(containerModalTransacciones);
+
+        function _actualizarTablaAutorizaciones(){
+
+            var periodo=document.getElementById("periodo").value;
+
+             if(periodo==null){
+                alert('Seleccione el Periodo')
+            }else{
+                var data = { periodo:periodo};
+                var url = '@Url.Action("TablaAutorizaciones", "Autorizaciones")';
+                $('#tablaConceptoLibre').load(url, data, function (responseTxt, statusTxt, xhr) {
+                    if (statusTxt == "success") {
+                        //jQuery('#tablaTransaccionesPendientes').animate('opacity') = '1';
+                    }
+                });
+            }
+
+
+        }
+
+        function _agregarConcepto(){
+
+            var periodo=document.getElementById("periodo").value;
+             if(periodo==null){
+                alert('Seleccione el Periodo')
+            }else{
+
+                _limpiarModal();
+
+                var data = { idPromocionEdad: idPromocionEdad,operacion:'A' };
+                var url = '@Url.Action("ModalEditarAutorizaciones", "Autorizaciones")';
+                $('#contenidoModal').load(url, data, function(responseTxt, statusTxt, xhr) {
+                    if (statusTxt == "success") {
+                        //jQuery('#tablaTransaccionesPendientes').animate('opacity') = '1';
+                    }
+                });
+
+                modalTransaccionesDetalle.show();
+
+            }
+        }
+
+        function _limpiarModal(){
+
+            var detalleConceptos= $("#detalleConceptos").css("display","none");
+            var seccion1=$("#seccion1").css("display","initial");
+            $("#cadenaString").val('');
+            var table=document.getElementById("tabla_alumnos");
+            table.querySelector("tbody").innerHTML="";
+            $("#codigoAlumno").val('');
+            $("#nivel").val(0);
+            $("#curso").val('');
+
+        }
+
+        function buscarAlumno(){
+            var consulta=$('#cadenaString').val();
+            var table=document.getElementById("tabla_alumnos");
+
+            table.style.display='none';
+
+            //console.log(consulta);
+
+            if(consulta==''){
+                alert('Es necesario que coloque un codigo o apellidos y nombres');
+            }else{
+                $.ajax({
+                    url:'@Url.Action("BusquedaAlumnos", "Autorizaciones")',
+                    data:{cadena:consulta},
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(json) {
+                        console.log(json);
+                        var count=0;
+                        table.querySelector("tbody").innerHTML="";
+                        json.forEach((element) => {
+                            count++;
+                            console.log(element);
+
+                            $(table).find('tbody').append('<tr> <td>' + count + '</td> <td> ' + element.idPersona + ' </td> <td> ' + element.fullname + ' </td> <td><a class="btn btn-outline-primary" onclick="seleccionarAlumno(`'+element.idPersona+'`)">Seleccionar</a> </tr>');
+
+                        });
+
+                        table.style.display='initial';
+                    },
+                    error : function(xhr, status) {
+                    alert('Disculpe, existió un problema');
+                }});
+            }
+
+
+        }
+
+
+        function seleccionarAlumno(idPersona){
+            $.ajax({
+                    url:'@Url.Action("CargarAlumno", "Autorizaciones")',
+                    data:{idPersona:idPersona},
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(json) {
+                        console.log(json);
+                        $("#codigoAlumno").val(json.idPersona);
+                        $("#alumnoSeleccionado").val(json.name);
+
+                        var detalleConceptos= $("#detalleConceptos").css("display","initial");
+                        var seccion1=$("#seccion1").css("display","none");
+
+                    },
+                    error : function(xhr, status) {
+                    alert('Disculpe, existió un problema');
+                }});
+        }
+
+        function _registrarAutorizacion() {
+
+            var periodo=$("#periodo").val();
+            var codigoAlumno=$("#codigoAlumno").val();
+            var cursoSeleccionado=$("#curso").val();
+            
+
+            if(cursoSeleccionado =='0')
+            {
+                alert('Es necesario que complete los campos');
+            }else{
+                 $.ajax({
+                    url:'@Url.Action("insertarRegistro", "Autorizaciones")',
+                    data:{idPersona:codigoAlumno,periodo:periodo,curso:cursoSeleccionado},
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(json) {
+
+                        if(json=='NO'){
+                            Swal.fire({
+                                title: "Ha ocurrido un error al registar la autorizacion atorizacion",
+                                icon: "error"
+                            }).then((result)=>{
+                                modalTransaccionesDetalle.hide();
+                                _limpiarModal();
+                                _actualizarTablaAutorizaciones();
+                            });
+                        }else{
+                            Swal.fire({
+                                title: "Se ha registrado exitosamente!",
+                                icon: "success"
+                            }).then((result)=>{
+                                modalTransaccionesDetalle.hide();
+                                _limpiarModal();
+                                _actualizarTablaAutorizaciones();
+                            });
+                        }
+
+
+
+                    },
+                    error : function(xhr, status) {
+                    alert('Disculpe, existió un problema');
+                }});
+
+                
+            }
+
+        }
+
+        function eliminarAutorizacion(idConceptosLibres){
+            $.ajax({
+                    url:'@Url.Action("eliminarRegistro", "Autorizaciones")',
+                    data:{idAutorizacion:idConceptosLibres},
+                    type : 'DELETE',
+                    dataType : 'json',
+                    success : function(json) {
+                        if(json='1')
+                        {
+                            Swal.fire({
+                            title: "Se ha eliminado exitosamente!",
+                            icon: "success"
+
+                            }).then((result)=>{
+                                _actualizarTablaAutorizaciones();
+
+                            });
+                        }else{
+                            alert("Ha ocurrido un error");
+                        }
+
+                    },
+                    error : function(xhr, status) {
+                    alert('Disculpe, existió un problema');
+                }});
+        }
+
+        function _cancelar(){
+            modalTransaccionesDetalle.hide();
+            _limpiarModal();
+        }
+
+        function _actualizarComboCursos(){
+            var nivel=$("#nivel").val();
+            $('#curso').empty();
+            $('#curso').append('<option disabled selected>Seleccione un curso</option>');
+            $.ajax({
+                    url:'@Url.Action("obtenerListaCursos", "Autorizaciones")',
+                    data:{nivel:nivel},
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(json) {
+                        //console.log(json);
+                        var select = document.getElementById("curso");
+                        //select.innerHTML = "";
+                        json.forEach((element) => {
+                            var option = document.createElement("option");
+                            option.value = element.codCurso;
+                            option.text = element.desCurso;
+                            select.appendChild(option);
+                        });
+                    },
+                    error : function(xhr, status) {
+                    alert('Disculpe, existió un problema');
+                }});
+        }
+
+
+      
+
+
+    </script>
+
+}

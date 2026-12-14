@@ -1,0 +1,11 @@
+[mcp_servers.microsoft_sql]
+command = "dab"
+args = [
+  "start",
+  "--mcp-stdio",
+  "role:anonymous",
+  "--log-level",
+  "error",
+  "--config",
+  "./dab-config.json"
+]
